@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Server Monitoring - Consumer Service</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            font-weight: bold;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+        table {
+            width: 100%;
+            background-color: white;
+            border-collapse: collapse;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background-color: #007bff;
+            color: white;
+        }
+        .status-active {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .status-inactive {
+            color: #dc3545;
+            font-weight: bold;
+        }
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🖥️ Server Monitoring Dashboard</h1>
+    
+    <div class="header">
+        <h2>Server List</h2>
+        <a href="/create" class="btn btn-primary">➕ Add New Server</a>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>IP Address</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr th:each="server : ${servers}">
+                <td th:text="${server.id}"></td>
+                <td th:text="${server.name}"></td>
+                <td th:text="${server.ipAddress}"></td>
+                <td>
+                    <span th:class="${server.status} ? 'status-active' : 'status-inactive'"
+                          th:text="${server.status} ? '✓ Running' : '✗ Stopped'">
+                    </span>
+                </td>
+                <td>
+                    <div class="actions">
+                        <a th:if="${!server.status}" 
+                           th:href="@{/start/{id}(id=${server.id})}" 
+                           class="btn btn-success">
+                            ▶ Start
+                        </a>
+                        <a th:if="${server.status}" 
+                           th:href="@{/stop/{id}(id=${server.id})}" 
+                           class="btn btn-warning">
+                            ⏸ Stop
+                        </a>
+                        <a th:href="@{/delete/{id}(id=${server.id})}" 
+                           class="btn btn-danger"
+                           onclick="return confirm('Are you sure?')">
+                            🗑 Delete
+                        </a>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+    
+    <div th:if="${#lists.isEmpty(servers)}" style="text-align: center; padding: 40px;">
+        <p>No servers available. Click "Add New Server" to create one.</p>
+    </div>
+</body>
+</html>
